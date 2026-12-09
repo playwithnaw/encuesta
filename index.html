@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f5;--card:#fff;--ink:#231b1e;--mute:#7b6d72;--line:#eadfe0;--rose:#d4466c;--rose-d:#b7375a;--blush:#fbe4ea;--sel:#fff0f4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;overflow-x:hidden}
+body.zh{font-family:"Noto Sans SC","Plus Jakarta Sans",system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.back{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;padding:10px 8px 10px 0;cursor:pointer;display:flex;align-items:center;gap:4px}
+.back[hidden]{display:none}
+.langs{margin-left:auto;display:flex;background:#f1e8e9;border-radius:999px;padding:3px}
+.langs button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--mute);padding:7px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+.langs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(60,20,30,.12)}
+.prog{margin:10px 0 4px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:6px;background:#efe3e5;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rose);border-radius:9px;transition:width .35s ease}
+.prog b{font-size:14px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;flex-direction:column}
+h1{font-size:30px;line-height:1.12;margin:6px 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:23px;line-height:1.22;margin:18px 0 6px;text-wrap:balance}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;min-height:56px;font:inherit;font-size:17px;font-weight:500;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.opt:active{transform:scale(.985)}
+.opt .mk{flex:none;width:22px;height:22px;border:2px solid #d9c9cd;border-radius:50%;display:grid;place-items:center;transition:all .15s}
+.opt.many .mk{border-radius:7px}
+.opt[aria-pressed=true]{border-color:var(--rose);background:var(--sel)}
+.opt[aria-pressed=true] .mk{background:var(--rose);border-color:var(--rose)}
+.opt[aria-pressed=true] .mk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.other{margin-top:2px;width:100%;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--rose);border-radius:14px;background:#fff;color:var(--ink);outline:none}
+.part+.part{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.foot{padding-top:18px;margin-top:auto}
+.cta{width:100%;border:0;border-radius:999px;background:var(--rose);color:#fff;font:inherit;font-size:18px;font-weight:700;min-height:58px;cursor:pointer;box-shadow:0 8px 22px -10px rgba(212,70,108,.7);transition:background .15s,opacity .15s}
+.cta:active{background:var(--rose-d)}
+.cta:disabled{opacity:.35;box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid #f4a7ba;outline-offset:2px}
+.hero{margin:8px 0 6px;display:flex;justify-content:center}
+.hero svg{width:min(62vw,230px);height:auto}
+.welcome p{margin:0 0 12px;font-size:17px;color:#3d3236}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chips span{background:var(--blush);color:var(--rose-d);font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 6px}
+.done h1{font-size:34px}
+.done p{font-size:17px;color:#3d3236;max-width:32ch}
+.small{font-size:13px;color:var(--mute);margin-top:14px}
+.fade{animation:fd .28s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}.bar i{transition:none}}
+.test{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#231b1e;color:#fff;font-size:12px;padding:2px 10px;border-radius:0 0 8px 8px;z-index:5}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" hidden aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span id="backTxt">Back</span></button>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="ms">BM</button>
+    </div>
+  </div>
+  <div class="prog" id="prog" hidden><div class="bar"><i id="barI"></i></div><b id="progTxt"></b></div>
+  <main id="main"></main>
+</div>
+<script>
+// Encuesta: preguntas, opciones y textos (es = referencia / panel, en, zh, ms)
+// Opción: [id, es, en, zh, ms, flags]  flags: 'o' = abre texto libre, 'x' = exclusiva
+var LANGS = ['en', 'zh', 'ms'];
+var LANG_NAMES = { en: 'English', zh: '中文', ms: 'Bahasa Melayu', es: 'Español' };
+
+var SPEC = [
+  { n: 1, parts: [
+    { k: 'origen', col: 'Origen', type: 'one',
+      q: { es: '¿Cuál te describe mejor?', en: 'Which best describes you?', zh: '请问你是？', ms: 'Boleh kami tahu bangsa anda?' },
+      opts: [
+        ['malay', 'Malaya', 'Malay', '马来人', 'Melayu'],
+        ['chinese', 'China', 'Chinese', '华人', 'Cina'],
+        ['indian', 'India', 'Indian', '印度人', 'India'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o'],
+        ['nosay', 'Prefiero no decirlo', 'Prefer not to say', '不方便透露', 'Tidak mahu nyatakan']
+      ] },
+    { k: 'edad', col: 'Edad', type: 'one',
+      q: { es: '¿Qué edad tienes?', en: 'Your age?', zh: '你的年龄？', ms: 'Umur anda?' },
+      opts: [
+        ['u20', 'Menos de 20', 'Under 20', '20岁以下', 'Bawah 20'],
+        ['20s', '20–29', '20–29', '20–29岁', '20–29'],
+        ['30s', '30–39', '30–39', '30–39岁', '30–39'],
+        ['40p', '40+', '40+', '40岁以上', '40 ke atas']
+      ] }
+  ] },
+  { n: 2, parts: [
+    { k: 'tiktok', col: 'Usa TikTok', type: 'one',
+      q: { es: '¿Usas TikTok?', en: 'Do you use TikTok?', zh: '你有在用TikTok吗？', ms: 'Anda guna TikTok?' },
+      opts: [
+        ['often', 'Sí, a menudo', 'Yes, a lot', '有，经常刷', 'Ya, selalu'],
+        ['sometimes', 'Sí, a veces', 'Yes, sometimes', '有，偶尔', 'Ya, kadang-kadang'],
+        ['no', 'No', 'No', '没有', 'Tidak']
+      ] }
+  ] },
+  { n: 3, show: function (a) { return a.tiktok && a.tiktok[0] !== 'no'; }, parts: [
+    { k: 'tiempo', col: 'Tiempo en TikTok al día', type: 'one',
+      q: { es: '¿Cuánto tiempo pasas en TikTok al día?', en: 'How long do you spend on TikTok a day?', zh: '你每天大概刷TikTok多久？', ms: 'Berapa lama anda main TikTok sehari?' },
+      opts: [
+        ['notdaily', 'No entro todos los días', 'Not every day', '不是每天都刷', 'Bukan setiap hari'],
+        ['lt30', 'Menos de 30 min', 'Less than 30 min', '不到30分钟', 'Kurang 30 minit'],
+        ['30to60', '30 min – 1 h', '30 min – 1 hour', '30分钟到1小时', '30 minit – 1 jam'],
+        ['1to2', '1 – 2 h', '1 – 2 hours', '1到2小时', '1 – 2 jam'],
+        ['gt2', 'Más de 2 h', 'More than 2 hours', '2小时以上', 'Lebih 2 jam']
+      ] }
+  ] },
+  { n: 4, parts: [
+    { k: 'redes', col: 'Otras redes', type: 'many', max: 3,
+      q: { es: 'Aparte de TikTok, ¿qué redes usas más?', en: 'Apart from TikTok, which social apps do you use most?', zh: '除了TikTok，你最常用哪些社交App？', ms: 'Selain TikTok, media sosial apa yang paling kerap anda guna?' },
+      opts: [
+        ['instagram', 'Instagram', 'Instagram', 'Instagram', 'Instagram'],
+        ['facebook', 'Facebook', 'Facebook', 'Facebook', 'Facebook'],
+        ['youtube', 'YouTube', 'YouTube', 'YouTube', 'YouTube'],
+        ['xhs', 'Xiaohongshu (RED)', 'Xiaohongshu (RED)', '小红书', 'Xiaohongshu (RED)'],
+        ['other', 'Otra', 'Other', '其他', 'Lain-lain', 'o'],
+        ['none', 'Ninguna', 'None', '都不用', 'Tiada', 'x']
+      ] }
+  ] },
+  { n: 5, show: function (a) { return a.tiktok && a.tiktok[0] !== 'no'; }, parts: [
+    { k: 'compro', col: 'Ha comprado en TikTok Shop', type: 'one',
+      q: { es: '¿Has comprado alguna vez en TikTok Shop?', en: 'Have you ever bought anything on TikTok Shop?', zh: '你在TikTok Shop买过东西吗？', ms: 'Pernah beli apa-apa di TikTok Shop?' },
+      opts: [
+        ['yes', 'Sí', 'Yes', '买过', 'Pernah'],
+        ['no', 'No', 'No', '没买过', 'Tidak pernah']
+      ] },
+    { k: 'compro_si', col: 'Por qué compra en TikTok Shop', type: 'many', max: 2,
+      show: function (a) { return a.compro && a.compro[0] === 'yes'; },
+      q: { es: '¿Por qué?', en: 'What made you buy?', zh: '为什么会在上面买？', ms: 'Kenapa anda beli di situ?' },
+      opts: [
+        ['price', 'Buen precio o vouchers', 'Good prices or vouchers', '价格便宜、有优惠券', 'Harga murah atau baucar'],
+        ['video', 'Lo vi en un vídeo o live', 'Saw it in a video or live', '看视频或直播种草了', 'Nampak dalam video atau live'],
+        ['easy', 'Cómodo, sin salir de la app', 'Easy, without leaving the app', '方便，不用离开App', 'Mudah, tak perlu keluar app'],
+        ['ship', 'Envío gratis', 'Free shipping', '包邮', 'Penghantaran percuma'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] },
+    { k: 'compro_no', col: 'Por qué no compra en TikTok Shop', type: 'many', max: 2,
+      show: function (a) { return a.compro && a.compro[0] === 'no'; },
+      q: { es: '¿Por qué no?', en: 'Why not?', zh: '为什么没买过？', ms: 'Kenapa tidak?' },
+      opts: [
+        ['quality', 'No me fío de la calidad', 'Not sure about the quality', '担心质量', 'Ragu-ragu dengan kualiti'],
+        ['fake', 'Miedo a falsificaciones o estafas', 'Worried about fakes or scams', '怕买到假货或被骗', 'Risau barang tiruan atau scam'],
+        ['prefer', 'Prefiero Shopee o Lazada', 'I prefer Shopee or Lazada', '我比较习惯Shopee或Lazada', 'Lebih suka Shopee atau Lazada'],
+        ['noneed', 'Nunca lo he necesitado', 'Never needed to', '没有需要', 'Tak pernah perlu'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] }
+  ] },
+  { n: 6, show: function (a) { return a.tiktok && a.tiktok[0] !== 'no'; }, parts: [
+    { k: 'gusta', col: 'Si le gusta algo en TikTok Shop', type: 'one',
+      q: { es: 'Si ves en TikTok Shop algo que te encanta, ¿qué haces?', en: 'If you see something you love on TikTok Shop, what do you do?', zh: '如果在TikTok Shop看到很喜欢的东西，你会？', ms: 'Kalau nampak barang yang anda suka di TikTok Shop, apa anda buat?' },
+      opts: [
+        ['now', 'Lo compro al momento', 'Buy it right away', '马上下单', 'Terus beli'],
+        ['compare', 'Lo busco antes en Shopee/Lazada', 'Check Shopee/Lazada first', '先去Shopee/Lazada比较', 'Semak Shopee/Lazada dulu'],
+        ['shop', 'Lo busco en una tienda física', 'Look for it in a shop', '去实体店找找看', 'Cari di kedai fizikal'],
+        ['price', 'Depende del precio', 'Depends on the price', '看价格', 'Bergantung pada harga']
+      ] },
+    { k: 'gusta_por', col: 'Por qué no compra al momento', type: 'many', max: 2,
+      show: function (a) { return a.gusta && a.gusta[0] !== 'now'; },
+      q: { es: '¿Por qué?', en: 'Why?', zh: '为什么？', ms: 'Kenapa?' },
+      opts: [
+        ['cheaper', 'Busco mejor precio', 'To find a better price', '想找更便宜的', 'Nak cari harga lebih murah'],
+        ['reviews', 'Quiero ver reseñas', 'To check reviews', '想看评价', 'Nak tengok ulasan'],
+        ['trust', 'Me fío más de otra plataforma', 'I trust other platforms more', '更信任其他平台（退货、正品）', 'Lebih percaya platform lain'],
+        ['vouchers', 'Tengo vouchers o monedas allí', 'I have vouchers or coins there', '那边有优惠券或金币', 'Ada baucar atau syiling di sana'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] }
+  ] },
+  { n: 7, parts: [
+    { k: 'red', col: 'Usa RED (Xiaohongshu)', type: 'one',
+      q: { es: '¿Usas Xiaohongshu (RED)?', en: 'Do you use Xiaohongshu (RED)?', zh: '你有用小红书吗？', ms: 'Anda guna Xiaohongshu (RED)?' },
+      opts: [
+        ['often', 'Sí, a menudo', 'Yes, a lot', '有，经常刷', 'Ya, selalu'],
+        ['sometimes', 'A veces', 'Sometimes', '偶尔', 'Kadang-kadang'],
+        ['no', 'No', 'No', '没有', 'Tidak'],
+        ['unknown', 'No la conozco', "I don't know it", '没听说过', 'Tak pernah dengar']
+      ] },
+    { k: 'red_si', col: 'Para qué usa RED', type: 'many', max: 2,
+      show: function (a) { return a.red && (a.red[0] === 'often' || a.red[0] === 'sometimes'); },
+      q: { es: '¿Para qué la usas?', en: 'What do you use it for?', zh: '你主要用来看什么？', ms: 'Anda guna untuk apa?' },
+      opts: [
+        ['recs', 'Recomendaciones de productos', 'Product recommendations', '种草、看产品推荐', 'Cadangan produk'],
+        ['beauty', 'Belleza y moda', 'Beauty and fashion', '美妆穿搭', 'Kecantikan dan fesyen'],
+        ['food', 'Comida, viajes, sitios', 'Food, travel, places', '美食、旅行、探店', 'Makanan, percutian, tempat menarik'],
+        ['lifestyle', 'Inspiración de estilo de vida', 'Lifestyle inspiration', '生活方式灵感', 'Inspirasi gaya hidup'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] },
+    { k: 'red_no', col: 'Por qué no usa RED', type: 'many', max: 2,
+      show: function (a) { return a.red && a.red[0] === 'no'; },
+      q: { es: '¿Por qué no?', en: 'Why not?', zh: '为什么不用？', ms: 'Kenapa tidak?' },
+      opts: [
+        ['chinese', 'Casi todo está en chino', "It's mostly in Chinese", '内容大多是中文', 'Kebanyakannya dalam bahasa Cina'],
+        ['otherapps', 'Ya uso otras apps para eso', 'I use other apps for that', '用其他App就够了', 'Dah guna app lain'],
+        ['notmy', 'El contenido no es de Malasia', "Content isn't about Malaysia", '内容跟马来西亚关系不大', 'Kandungan bukan tentang Malaysia'],
+        ['notint', 'No me interesa', 'Not interested', '没兴趣', 'Tak berminat'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] }
+  ] },
+  { n: 8, show: function (a) { return a.red && (a.red[0] === 'often' || a.red[0] === 'sometimes'); }, parts: [
+    { k: 'red_conf', col: 'Confianza en recomendaciones de RED', type: 'one',
+      q: { es: '¿Cuánto te fías de las recomendaciones de RED?', en: 'How much do you rely on RED for product recommendations?', zh: '你有多依赖小红书的种草推荐？', ms: 'Sejauh mana anda bergantung pada cadangan produk di RED?' },
+      opts: [
+        ['alot', 'Mucho, es mi primera parada', "A lot, it's my go-to", '很依赖，买前必看', 'Sangat, itu tempat pertama saya cari'],
+        ['quite', 'Bastante', 'Quite a bit', '比较依赖', 'Agak banyak'],
+        ['little', 'Un poco', 'A little', '偶尔参考', 'Sedikit'],
+        ['none', 'Nada', 'Not at all', '不依赖', 'Langsung tidak']
+      ] },
+    { k: 'red_donde', col: 'Dónde compra lo visto en RED', type: 'many', max: 2,
+      q: { es: 'Cuando te gusta algo que recomiendan, ¿dónde lo compras?', en: 'When you like something recommended there, where do you buy it?', zh: '被种草后，你通常去哪里买？', ms: 'Bila suka sesuatu yang dicadangkan, di mana anda beli?' },
+      opts: [
+        ['tts', 'TikTok Shop', 'TikTok Shop', 'TikTok Shop', 'TikTok Shop'],
+        ['shopee', 'Shopee', 'Shopee', 'Shopee', 'Shopee'],
+        ['lazada', 'Lazada', 'Lazada', 'Lazada', 'Lazada'],
+        ['temu', 'Temu', 'Temu', 'Temu', 'Temu'],
+        ['pdd', 'Pinduoduo', 'Pinduoduo', '拼多多', 'Pinduoduo'],
+        ['xhs', 'En la propia RED', 'On RED itself', '直接在小红书买', 'Terus di RED'],
+        ['shop', 'Tienda física', 'Physical shop', '实体店', 'Kedai fizikal'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] }
+  ] },
+  { n: 9, parts: [
+    { k: 'plat', col: 'Plataforma más usada', type: 'many', max: 2,
+      q: { es: '¿Cuál usas más para comprar online?', en: 'Which do you use most for online shopping?', zh: '你最常用哪个平台网购？', ms: 'Platform mana paling kerap anda guna untuk beli online?' },
+      opts: [
+        ['tts', 'TikTok Shop', 'TikTok Shop', 'TikTok Shop', 'TikTok Shop'],
+        ['shopee', 'Shopee', 'Shopee', 'Shopee', 'Shopee'],
+        ['lazada', 'Lazada', 'Lazada', 'Lazada', 'Lazada'],
+        ['temu', 'Temu', 'Temu', 'Temu', 'Temu'],
+        ['pdd', 'Pinduoduo', 'Pinduoduo', '拼多多', 'Pinduoduo'],
+        ['xhs', 'Xiaohongshu (RED)', 'Xiaohongshu (RED)', '小红书', 'Xiaohongshu (RED)'],
+        ['none', 'Ninguna', 'None', '都不用', 'Tiada', 'x']
+      ] },
+    { k: 'plat_por', col: 'Por qué esa plataforma', type: 'many', max: 2,
+      show: function (a) { return a.plat && a.plat.length && a.plat[0] !== 'none'; },
+      q: { es: '¿Por qué esa?', en: 'Why that one?', zh: '为什么选它？', ms: 'Kenapa yang itu?' },
+      opts: [
+        ['cheap', 'Lo más barato', 'Cheapest prices', '最便宜', 'Paling murah'],
+        ['fast', 'Envío rápido', 'Fast delivery', '发货快', 'Penghantaran cepat'],
+        ['quality', 'Me fío de la calidad', 'I trust the quality', '质量比较放心', 'Percaya kualitinya'],
+        ['returns', 'Devoluciones fáciles', 'Easy returns', '退货方便', 'Mudah pulangkan barang'],
+        ['vouchers', 'Vouchers y promociones', 'Vouchers and promos', '优惠券和促销多', 'Banyak baucar dan promosi'],
+        ['habit', 'Costumbre', 'Just a habit', '用习惯了', 'Dah biasa guna'],
+        ['other', 'Otro', 'Other', '其他', 'Lain-lain', 'o']
+      ] }
+  ] },
+  { n: 10, parts: [
+    { k: 'barato', col: 'Barato en TikTok, caro fuera', type: 'one',
+      q: { es: '¿Sueles comprar cosas baratas en TikTok y las más caras o de calidad en tiendas físicas u otras plataformas?', en: 'Do you usually buy cheaper things on TikTok, and pricier or better-quality items in shops or on other platforms?', zh: '你是不是便宜的东西在TikTok买，贵一点或品质好的就去实体店或其他平台买？', ms: 'Adakah anda biasanya beli barang murah di TikTok, dan barang mahal atau berkualiti di kedai atau platform lain?' },
+      opts: [
+        ['yes', 'Sí, exactamente', 'Yes, exactly', '对，就是这样', 'Ya, betul'],
+        ['sometimes', 'A veces', 'Sometimes', '有时候', 'Kadang-kadang'],
+        ['no', 'No, en TikTok también compro cosas caras', 'No, I buy pricier things on TikTok too', '不会，贵的我也在TikTok买', 'Tidak, barang mahal pun saya beli di TikTok'],
+        ['notiktok', 'No compro en TikTok', "I don't shop on TikTok", '我不在TikTok买东西', 'Saya tak beli di TikTok']
+      ] }
+  ] }
+];
+
+var LI = { es: 1, en: 2, zh: 3, ms: 4 };
+function optLabel(o, lang) { return o[LI[lang] || 2]; }
+function allParts() { var r = []; SPEC.forEach(function (q) { q.parts.forEach(function (p) { r.push(p); }); }); return r; }
+function qVisible(q, a) { return !q.show || q.show(a); }
+function pVisible(q, p, a) { return qVisible(q, a) && (!p.show || p.show(a)); }
+
+</script>
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzeK7LQiGfXHy-zP2c8C2LHE2XmrKU99td_ZmsXBhl595Iuof1dyZ_fal0tVRs-zcjH2A/exec';
+const TEST = false || /[?&]test=1/.test(location.search);
+const T = {
+  en: { hi: 'Hi there! 👋', p1: "We're a new car accessories brand from China, just arriving in Malaysia. We make your time in the car more comfortable, organised and stylish.", p2: "Before we launch, we'd love your opinion. Your answers help us decide what to bring to Malaysia, and how.", c1: 'Under 1 minute', c2: '100% anonymous', thx: 'Thank you so much! 💛', start: "Let's start", back: 'Back', next: 'Next', finish: 'Finish', one: 'Pick one', upto: 'Pick up to {n}', other: 'Tell us (optional)', dTitle: 'Thank you! 💛', dBody: "Your answers are saved. You've just helped shape what we bring to Malaysia.", again: 'New response' },
+  zh: { hi: '你好！👋', p1: '我们是来自中国的全新汽车用品品牌，刚刚来到马来西亚。我们想让你在车里的时光更舒适、更整齐、更有型。', p2: '正式推出之前，很想听听你的意见。你的回答会帮我们决定把什么带来马来西亚、怎么带。', c1: '不到1分钟', c2: '完全匿名', thx: '非常感谢！💛', start: '开始', back: '返回', next: '下一题', finish: '完成', one: '选1个', upto: '最多选{n}个', other: '其他（可填写）', dTitle: '谢谢你！💛', dBody: '回答已保存，你已经帮我们决定了要把什么带来马来西亚。', again: '重新填写' },
+  ms: { hi: 'Hai! 👋', p1: 'Kami jenama aksesori kereta baharu dari China yang baru tiba di Malaysia. Kami mahu masa anda di dalam kereta lebih selesa, kemas dan bergaya.', p2: 'Sebelum kami lancarkan, kami ingin dengar pendapat anda. Jawapan anda membantu kami pilih apa yang patut dibawa ke Malaysia, dan bagaimana.', c1: 'Kurang 1 minit', c2: 'Tanpa nama sepenuhnya', thx: 'Terima kasih banyak! 💛', start: 'Mula', back: 'Kembali', next: 'Seterusnya', finish: 'Selesai', one: 'Pilih satu', upto: 'Pilih sehingga {n}', other: 'Lain-lain (nyatakan, pilihan)', dTitle: 'Terima kasih! 💛', dBody: 'Jawapan anda telah disimpan. Anda baru sahaja membantu kami memilih apa yang dibawa ke Malaysia.', again: 'Jawapan baharu' }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let lang = 'en', step = -1, ans = {}, oth = {}, hist = [], started = 0, advTimer = null;
+const nav = (navigator.language || '').toLowerCase();
+if (nav.startsWith('zh')) lang = 'zh'; else if (nav.startsWith('ms') || nav.startsWith('id')) lang = 'ms';
+
+function setLang(l) {
+  lang = l; document.body.className = l; document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l;
+  document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  $('#backTxt').textContent = T[l].back;
+  render(false);
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+$('#back').onclick = () => { clearTimeout(advTimer); if (hist.length) { step = hist.pop(); render(true); } else { step = -1; render(true); } };
+
+const visParts = q => q.parts.filter(p => pVisible(q, p, ans));
+function nextIdx(i) { for (let j = i + 1; j < SPEC.length; j++) if (qVisible(SPEC[j], ans)) return j; return SPEC.length; }
+function cleanup() {
+  SPEC.forEach(q => q.parts.forEach(p => { if (!pVisible(q, p, ans)) { delete ans[p.k]; delete oth[p.k]; } }));
+}
+function partDone(p) {
+  const v = ans[p.k]; return v && v.length > 0;
+}
+
+function render(anim) {
+  clearTimeout(advTimer);
+  const m = $('#main'), t = T[lang];
+  $('#back').hidden = step < 0 || step >= SPEC.length;
+  $('#prog').hidden = step < 0 || step >= SPEC.length;
+  if (step < 0) {
+    m.innerHTML = `<div class="welcome ${anim ? 'fade' : ''}">
+      <div class="hero" aria-hidden="true">${HERO}</div>
+      <h1>${esc(t.hi)}</h1>
+      <p>${esc(t.p1)}</p><p>${esc(t.p2)}</p>
+      <div class="chips"><span>⏱ ${esc(t.c1)}</span><span>🔒 ${esc(t.c2)}</span></div>
+      <p><b>${esc(t.thx)}</b></p></div>
+      <div class="foot"><button class="cta" id="go">${esc(t.start)}</button></div>`;
+    $('#go').onclick = () => { started = started || Date.now(); hist = []; step = 0; render(true); };
+    return;
+  }
+  if (step >= SPEC.length) {
+    m.innerHTML = `<div class="done fade"><div class="hero" aria-hidden="true">${HEART}</div><h1>${esc(t.dTitle)}</h1><p>${esc(t.dBody)}</p>
+      ${TEST ? `<button class="cta" id="again" style="margin-top:22px">${esc(t.again)}</button>` : ''}</div>`;
+    if (TEST) $('#again').onclick = reset;
+    return;
+  }
+  const q = SPEC[step];
+  $('#barI').style.width = (q.n / 10 * 100) + '%';
+  $('#progTxt').textContent = q.n + '/10';
+  const parts = visParts(q);
+  m.innerHTML = `<div class="${anim ? 'fade' : ''}">${parts.map(p => `<div class="part">
+      <h2>${esc(p.q[lang])}</h2>
+      <p class="hint">${esc(p.type === 'one' ? t.one : t.upto.replace('{n}', p.max))}</p>
+      <div class="opts">${p.opts.map(o => {
+        const on = (ans[p.k] || []).includes(o[0]);
+        return `<button class="opt ${p.type}" data-k="${p.k}" data-o="${o[0]}" aria-pressed="${on}"><span class="mk"></span><span>${esc(optLabel(o, lang))}</span></button>` +
+          ((o[5] || '').includes('o') && on ? `<input class="other" data-ok="${p.k}" maxlength="200" placeholder="${esc(t.other)}" value="${esc(oth[p.k] || '')}">` : '');
+      }).join('')}</div></div>`).join('')}</div>
+    <div class="foot"><button class="cta" id="nx">${esc(nextIdx(step) >= SPEC.length ? t.finish : t.next)}</button></div>`;
+  m.querySelectorAll('.opt').forEach(b => b.onclick = () => pick(q, b.dataset.k, b.dataset.o));
+  m.querySelectorAll('.other').forEach(i => i.oninput = () => { oth[i.dataset.ok] = i.value; });
+  const nx = $('#nx'); nx.disabled = !visParts(q).every(partDone);
+  nx.onclick = () => go(q);
+}
+function pick(q, k, o) {
+  const p = q.parts.find(x => x.k === k), opt = p.opts.find(x => x[0] === o);
+  let cur = (ans[k] || []).slice();
+  if (p.type === 'one') cur = [o];
+  else if (cur.includes(o)) cur = cur.filter(x => x !== o);
+  else if ((opt[5] || '').includes('x')) cur = [o];
+  else { cur = cur.filter(x => !(p.opts.find(y => y[0] === x)[5] || '').includes('x')); cur.push(o); if (cur.length > p.max) cur.shift(); }
+  ans[k] = cur;
+  if (!cur.some(x => (p.opts.find(y => y[0] === x)[5] || '').includes('o'))) delete oth[k];
+  cleanup();
+  render(false);
+  const inp = document.querySelector(`.other[data-ok="${k}"]`);
+  if (inp && !oth[k]) inp.focus();
+  const vp = visParts(q);
+  if (vp.length === 1 && p.type === 'one' && !(opt[5] || '').includes('o')) advTimer = setTimeout(() => go(q), 280);
+  else if (p.type === 'one') { const nxt = vp[vp.indexOf(p) + 1]; if (nxt) { const el = document.querySelector(`[data-k="${nxt.k}"]`); if (el) el.closest('.part').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+}
+function go(q) {
+  if (!visParts(q).every(partDone)) return;
+  hist.push(step); step = nextIdx(step);
+  if (step >= SPEC.length) submit();
+  render(true); window.scrollTo(0, 0);
+}
+function payload() {
+  const a = {}, o = {};
+  SPEC.forEach(q => q.parts.forEach(p => { if (pVisible(q, p, ans) && ans[p.k]) { a[p.k] = ans[p.k]; if (oth[p.k] && oth[p.k].trim()) o[p.k] = oth[p.k].trim().slice(0, 200); } }));
+  return { lang, test: TEST, answers: a, other: o, secs: Math.round((Date.now() - started) / 1000), cid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) };
+}
+function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function send(d, ok, fail) {
+  if (API.indexOf('http') === 0) {
+    fetch(API, { method: 'POST', body: JSON.stringify(d), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' })
+      .then(r => r.json()).then(j => j && j.ok ? ok() : fail()).catch(fail);
+    return;
+  }
+  if (!window.google || !google.script) { fail(); return; }
+  google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submit(d);
+}
+function submit() {
+  const d = payload(), q = load('pending') || [];
+  q.push(d); store('pending', q); flush();
+}
+function flush() {
+  const q = load('pending') || []; if (!q.length) return;
+  const d = q[0];
+  send(d, () => { const r = (load('pending') || []).filter(x => x.cid !== d.cid); store('pending', r.length ? r : null); if (r.length) flush(); }, () => setTimeout(flush, 8000));
+}
+function reset() { ans = {}; oth = {}; hist = []; started = 0; step = -1; render(true); }
+const HERO = `<svg viewBox="0 0 240 170"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe4ea"/><stop offset="1" stop-color="#f6cfd9"/></linearGradient></defs>
+<ellipse cx="120" cy="156" rx="92" ry="9" fill="#efe1e3"/>
+<path d="M44 120c0-30 18-62 48-70l56 0c30 8 48 40 48 70v14c0 8-6 14-14 14H58c-8 0-14-6-14-14z" fill="url(#g1)"/>
+<path d="M72 74c8-14 22-22 36-22h24c14 0 28 8 36 22l6 14H66z" fill="#fff" opacity=".85"/>
+<circle cx="120" cy="104" r="34" fill="none" stroke="#d4466c" stroke-width="7"/><circle cx="120" cy="104" r="9" fill="#d4466c"/>
+<path d="M120 113v25M111 104H86M129 104h25" stroke="#d4466c" stroke-width="6" stroke-linecap="round"/>
+<path d="M186 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#d4466c" opacity=".8"/><path d="M52 40l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#e88aa3"/></svg>`;
+const HEART = `<svg viewBox="0 0 200 140"><ellipse cx="100" cy="128" rx="60" ry="7" fill="#efe1e3"/><path d="M100 118S40 84 40 50c0-18 14-30 30-30 13 0 24 8 30 19 6-11 17-19 30-19 16 0 30 12 30 30 0 34-60 68-60 68z" fill="#d4466c"/><path d="M62 40c6-6 14-8 20-6" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/></svg>`;
+if (TEST) { const b = document.createElement('div'); b.className = 'test'; b.textContent = 'TEST'; document.body.appendChild(b); }
+setLang(lang);
+flush();
+}
+</script>
+</body>
+</html>
